@@ -1,0 +1,46 @@
+# Verify your simulation runs with Courant on every push and pull request.
+#
+# Copy this file to .github/workflows/courant.yml. The `solve` job stands in for yours: it fetches
+# one finished OpenFOAM v2406 run (the pitzDaily case Courant's package ships as its demo) and
+# checks it by hash. Replace its first step with the one that runs your case, write each run's
+# case directory (with its solver log) under runs/, and keep the upload. The `verify` job needs no
+# change: it downloads the runs and fails the check unless Courant accepts every one.
+
+name: courant
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  solve:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run the case (a stand-in that fetches a finished run)
+        env:
+          URL: https://github.com/courantdev/courant/raw/v0.8.0/courant/data/demo/pitzDaily_fixed_budget.tar.gz
+          SHA256: b6ab4deab8ea26495d498e510cde37cbc90a32c5dc45cbd9b8ef7e5b3c266d79
+        run: |
+          mkdir -p runs
+          curl -fsSL -o run.tar.gz "$URL"
+          echo "$SHA256  run.tar.gz" | sha256sum -c -
+          tar -xzf run.tar.gz -C runs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: runs
+          path: runs
+
+  verify:
+    needs: solve
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: runs
+          path: runs
+      - uses: courantdev/courant-action@v1
+        with:
+          paths: runs/*

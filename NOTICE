@@ -1,0 +1,8 @@
+courant-action
+Copyright 2026 Courant Labs, Inc. (https://courant.dev)
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+install.sh is Courant's installer, the same file the releases of
+https://github.com/courantdev/courant carry. The Courant binary it installs is
+distributed with those releases under their own NOTICE and third-party licences.
